@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>야외활동 기상 종합 대시보드</title>
+    <style>
+        :root {
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-sub: #718096;
+            --good: #48bb78;
+            --moderate: #ecc94b;
+            --bad: #ed8936;
+            --very-bad: #e53e3e;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            background-color: var(--card-bg);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 900px;
+            box-shadow: var(--shadow);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 20px;
+        }
+
+        .datetime .time {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+
+        .datetime .date {
+            font-size: 1.2rem;
+            color: var(--text-sub);
+            font-weight: 500;
+        }
+
+        .title {
+            text-align: right;
+        }
+
+        .title h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .title p {
+            color: var(--text-sub);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #f7fafc;
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .weather-card {
+            align-items: center;
+            text-align: center;
+        }
+
+        .weather-icon {
+            font-size: 5rem;
+            margin-bottom: 10px;
+        }
+
+        .temperature {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .weather-desc {
+            font-size: 1.2rem;
+            color: var(--text-sub);
+            font-weight: 600;
+        }
+
+        .air-card {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .air-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .air-label {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .air-value-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .air-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #fff;
+        }
+
+        .recommendation {
+            background: #fff;
+            border: 3px solid var(--good);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .rec-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-sub);
+        }
+
+        .rec-message {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--good);
+        }
+
+        .rec-submessage {
+            margin-top: 10px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2rem;
+            color: var(--text-sub);
+            grid-column: 1 / -1;
+        }
+
+        /* Status Colors */
+        .status-good { background-color: var(--good); }
+        .status-moderate { background-color: var(--moderate); color: #000 !important; }
+        .status-bad { background-color: var(--bad); }
+        .status-very-bad { background-color: var(--very-bad); }
+
+        .border-good { border-color: var(--good); }
+        .border-moderate { border-color: var(--moderate); }
+        .border-bad { border-color: var(--bad); }
+        .border-very-bad { border-color: var(--very-bad); }
+
+        .text-good { color: var(--good); }
+        .text-moderate { color: var(--moderate); }
+        .text-bad { color: var(--bad); }
+        .text-very-bad { color: var(--very-bad); }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <div class="header">
+            <div class="datetime">
+                <div class="time" id="currentTime">00:00</div>
+                <div class="date" id="currentDate">----년 --월 --일</div>
+            </div>
+            <div class="title">
+                <h1>학생 야외활동 안내</h1>
+                <p>실시간 기상 및 공기질 정보</p>
+            </div>
+        </div>
+
+        <div id="content" class="main-content" style="display: none;">
+            <div class="card weather-card">
+                <div class="weather-icon" id="wIcon">☀️</div>
+                <div class="temperature"><span id="wTemp">--</span>°C</div>
+                <div class="weather-desc" id="wDesc">날씨 정보</div>
+            </div>
+
+            <div class="card air-card">
+                <div class="air-item">
+                    <span class="air-label">미세먼지 (PM10)</span>
+                    <div class="air-value-box">
+                        <span class="air-value" id="pm10Val">-- μg/m³</span>
+                        <span class="badge" id="pm10Badge">--</span>
+                    </div>
+                </div>
+                <div class="air-item">
+                    <span class="air-label">초미세먼지 (PM2.5)</span>
+                    <div class="air-value-box">
+                        <span class="air-value" id="pm25Val">-- μg/m³</span>
+                        <span class="badge" id="pm25Badge">--</span>
+                    </div>
+                </div>
+                <div class="air-item">
+                    <span class="air-label">오존 (O₃)</span>
+                    <div class="air-value-box">
+                        <span class="air-value" id="ozoneVal">-- ppm</span>
+                        <span class="badge" id="ozoneBadge">--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="loading" class="loading">데이터를 불러오는 중입니다...</div>
+
+        <div id="recommendationPanel" class="recommendation" style="display: none;">
+            <div class="rec-title">현재 야외활동 지수</div>
+            <div class="rec-message" id="recMsg">종합 분석 중...</div>
+            <div class="rec-submessage" id="recSubMsg"></div>
+        </div>
+    </div>
+
+    <script>
+        // 위치 설정 (충남 아산 기준)
+        const LAT = 36.7836;
+        const LON = 127.0042;
+
+        // 시간 업데이트 함수
+        function updateTime() {
+            const now = new Date();
+            const days = ['일', '월', '화', '수', '목', '금', '토'];
+            
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const date = String(now.getDate()).padStart(2, '0');
+            const day = days[now.getDay()];
+            
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const ampm = hours >= 12 ? '오후' : '오전';
+            
+            hours = hours % 12;
+            hours = hours ? hours : 12; // 0시는 12시로 표시
+            
+            document.getElementById('currentDate').textContent = `${year}년 ${month}월 ${date}일 (${day}요일)`;
+            document.getElementById('currentTime').textContent = `${ampm} ${hours}:${minutes}`;
+        }
+
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // WMO 날씨 코드를 한글 설명과 이모지로 변환
+        function getWeatherInfo(code) {
+            if (code === 0) return { desc: '맑음', icon: '☀️', isBadWeather: false };
+            if (code === 1 || code === 2) return { desc: '구름 조금', icon: '⛅', isBadWeather: false };
+            if (code === 3) return { desc: '흐림', icon: '☁️', isBadWeather: false };
+            if (code >= 45 && code <= 48) return { desc: '안개', icon: '🌫️', isBadWeather: true };
+            if (code >= 51 && code <= 67) return { desc: '비', icon: '🌧️', isBadWeather: true };
+            if (code >= 71 && code <= 77) return { desc: '눈', icon: '❄️', isBadWeather: true };
+            if (code >= 80 && code <= 82) return { desc: '소나기', icon: '🌦️', isBadWeather: true };
+            if (code >= 85 && code <= 86) return { desc: '소낙눈', icon: '🌨️', isBadWeather: true };
+            if (code >= 95 && code <= 99) return { desc: '뇌우/천둥', icon: '⛈️', isBadWeather: true };
+            return { desc: '알 수 없음', icon: '❓', isBadWeather: false };
+        }
+
+        // 한국 환경부 기준 공기질 평가 함수
+        function evaluateAirQuality(type, value) {
+            let status = '';
+            let text = '';
+            let level = 0; // 0: 좋음, 1: 보통, 2: 나쁨, 3: 매우나쁨
+
+            if (type === 'pm10') {
+                if (value <= 30) { text = '좋음'; status = 'good'; level = 0; }
+                else if (value <= 80) { text = '보통'; status = 'moderate'; level = 1; }
+                else if (value <= 150) { text = '나쁨'; status = 'bad'; level = 2; }
+                else { text = '매우나쁨'; status = 'very-bad'; level = 3; }
+            } else if (type === 'pm25') {
+                if (value <= 15) { text = '좋음'; status = 'good'; level = 0; }
+                else if (value <= 35) { text = '보통'; status = 'moderate'; level = 1; }
+                else if (value <= 75) { text = '나쁨'; status = 'bad'; level = 2; }
+                else { text = '매우나쁨'; status = 'very-bad'; level = 3; }
+            } else if (type === 'ozone') {
+                if (value <= 0.03) { text = '좋음'; status = 'good'; level = 0; }
+                else if (value <= 0.09) { text = '보통'; status = 'moderate'; level = 1; }
+                else if (value <= 0.15) { text = '나쁨'; status = 'bad'; level = 2; }
+                else { text = '매우나쁨'; status = 'very-bad'; level = 3; }
+            }
+
+            return { text, status, level };
+        }
+
+        // 야외활동 권장사항 계산 로직
+        function updateRecommendation(maxAirLevel, isBadWeather, temp) {
+            const panel = document.getElementById('recommendationPanel');
+            const msg = document.getElementById('recMsg');
+            const subMsg = document.getElementById('recSubMsg');
+
+            // 기본 클래스 초기화
+            panel.className = 'recommendation';
+            msg.className = 'rec-message';
+
+            if (isBadWeather) {
+                panel.classList.add('border-very-bad');
+                msg.classList.add('text-very-bad');
+                msg.textContent = "실내 체육 권장";
+                subMsg.textContent = "눈, 비 또는 악천후로 인해 야외활동을 자제해 주세요.";
+                return;
+            }
+
+            if (temp >= 33) {
+                panel.classList.add('border-very-bad');
+                msg.classList.add('text-very-bad');
+                msg.textContent = "폭염 경보 - 실내 활동";
+                subMsg.textContent = "기온이 너무 높습니다. 열사병 예방을 위해 실내에 머무르세요.";
+                return;
+            } else if (temp <= -5) {
+                panel.classList.add('border-bad');
+                msg.classList.add('text-bad');
+                msg.textContent = "한파 주의 - 실내 활동";
+                subMsg.textContent = "기온이 너무 낮습니다. 동상 및 감기 예방을 위해 주의하세요.";
+                return;
+            }
+
+            if (maxAirLevel === 3) { // 매우나쁨
+                panel.classList.add('border-very-bad');
+                msg.classList.add('text-very-bad');
+                msg.textContent = "야외활동 절대 금지";
+                subMsg.textContent = "공기질이 매우 나쁩니다. 모든 활동을 실내로 전환하세요.";
+            } else if (maxAirLevel === 2) { // 나쁨
+                panel.classList.add('border-bad');
+                msg.classList.add('text-bad');
+                msg.textContent = "실내 활동 권장";
+                subMsg.textContent = "호흡기가 약한 학생은 각별한 주의가 필요합니다.";
+            } else if (maxAirLevel === 1) { // 보통
+                panel.classList.add('border-moderate');
+                msg.classList.add('text-moderate');
+                msg.textContent = "야외활동 가능";
+                subMsg.textContent = "기본적인 야외 체육 및 활동이 가능한 날씨입니다.";
+            } else { // 좋음
+                panel.classList.add('border-good');
+                msg.classList.add('text-good');
+                msg.textContent = "야외활동 적극 권장";
+                subMsg.textContent = "공기가 맑고 쾌적합니다. 밖에서 뛰어놀기 좋은 날입니다!";
+            }
+        }
+
+        function setBadge(elementId, result) {
+            const el = document.getElementById(elementId);
+            el.textContent = result.text;
+            el.className = `badge status-${result.status}`;
+        }
+
+        async function fetchDashboardData() {
+            try {
+                // 기상청 데이터 통합 (Open-Meteo)
+                const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,weather_code&timezone=Asia%2FSeoul`;
+                const airUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${LAT}&longitude=${LON}&current=pm10,pm2_5,ozone&timezone=Asia%2FSeoul`;
+
+                const [weatherRes, airRes] = await Promise.all([
+                    fetch(weatherUrl),
+                    fetch(airUrl)
+                ]);
+
+                const weatherData = await weatherRes.json();
+                const airData = await airRes.json();
+
+                // 날씨 데이터 처리
+                const currentTemp = Math.round(weatherData.current.temperature_2m);
+                const weatherCode = weatherData.current.weather_code;
+                const weatherInfo = getWeatherInfo(weatherCode);
+
+                document.getElementById('wTemp').textContent = currentTemp;
+                document.getElementById('wIcon').textContent = weatherInfo.icon;
+                document.getElementById('wDesc').textContent = weatherInfo.desc;
+
+                // 공기질 데이터 처리 (Open-Meteo의 오존 단위는 μg/m³, 한국 기준 ppm으로 변환: 1 ppm ≈ 1996 μg/m³)
+                const pm10 = Math.round(airData.current.pm10);
+                const pm25 = Math.round(airData.current.pm2_5);
+                const ozone_ppm = (airData.current.ozone / 1996).toFixed(3);
+
+                document.getElementById('pm10Val').textContent = `${pm10} μg/m³`;
+                document.getElementById('pm25Val').textContent = `${pm25} μg/m³`;
+                document.getElementById('ozoneVal').textContent = `${ozone_ppm} ppm`;
+
+                // 평가 및 뱃지 설정
+                const pm10Eval = evaluateAirQuality('pm10', pm10);
+                const pm25Eval = evaluateAirQuality('pm25', pm25);
+                const ozoneEval = evaluateAirQuality('ozone', parseFloat(ozone_ppm));
+
+                setBadge('pm10Badge', pm10Eval);
+                setBadge('pm25Badge', pm25Eval);
+                setBadge('ozoneBadge', ozoneEval);
+
+                // 최고 위험 수준 도출 (공기질 기준)
+                const maxAirLevel = Math.max(pm10Eval.level, pm25Eval.level, ozoneEval.level);
+
+                // 종합 권장사항 업데이트
+                updateRecommendation(maxAirLevel, weatherInfo.isBadWeather, currentTemp);
+
+                // 로딩 숨기고 화면 표시
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = 'grid';
+                document.getElementById('recommendationPanel').style.display = 'block';
+
+            } catch (error) {
+                console.error("데이터 로드 실패:", error);
+                document.getElementById('loading').textContent = "데이터를 불러오는데 실패했습니다. 인터넷 연결을 확인해주세요.";
+            }
+        }
+
+        // 5분마다 데이터 갱신
+        fetchDashboardData();
+        setInterval(fetchDashboardData, 300000);
+
+    </script>
+</body>
+</html>
