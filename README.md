@@ -1,5 +1,3 @@
-
-```markdown
 # 🌍 학교 야외활동 기상 대시보드 (School Weather Dashboard)
 
 학생들의 안전한 체육 수업과 야외 활동 진행 여부를 직관적으로 파악할 수 있도록 돕는 **실시간 기상 및 공기질 종합 대시보드**입니다. 
@@ -49,8 +47,6 @@ const CONFIG = {
 - HTML5, CSS3, Vanilla JavaScript
 - **API**: [Open-Meteo](https://open-meteo.com/) (Weather Forecast & Air Quality API)
 
-
-```
 
 
 ### 💡 활용 팁
